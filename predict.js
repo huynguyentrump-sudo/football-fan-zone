@@ -122,7 +122,7 @@ function renderUpcoming() {
         <button class="btn ghost" data-ai="${m.id}" ${a && a.status === "loading" ? "disabled" : ""}>🤖 AI nhận định</button>
       </div>
       ${a ? `<div class="ai-box ${a.status}">${a.status === "loading" ? "AI đang phân tích phong độ hai đội…"
-             : `${esc(a.text)}<div class="ai-note">Nhận định do AI (Gemini) tạo, có thể chưa chính xác.</div>`}</div>` : ""}
+             : a.status === "err" ? esc(a.text) : `${esc(a.text)}<div class="ai-note">Nhận định do AI (Gemini) tạo, có thể chưa chính xác.</div>`}</div>` : ""}
       <div class="fan-split">
         <div class="muted" style="font-size:13px;margin-bottom:4px">${split.total} lượt dự đoán</div>
         ${split.total ? `
