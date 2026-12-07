@@ -3,20 +3,27 @@
 Website dành cho người yêu bóng đá: cập nhật tin tức, xem lịch & kết quả, giao lưu với fan khác và chơi quiz để leo bảng xếp hạng.
 
 **Nhóm:** Football Fan Zone · **Lớp:** 12.2 · **Thành viên:** Huy, Tâm, Nguyên, Khoa, Hiển
-**Công nghệ:** HTML + CSS + JavaScript thuần (không cần máy chủ, không cần cơ sở dữ liệu)
+**Công nghệ:** HTML + CSS + JavaScript thuần · **Cuối kì:** Firebase (đăng nhập Google + Firestore), phân quyền admin, AI Gemini qua Vercel Function
 
 ---
 
 ## 1. Cấu trúc thư mục
 
-Tất cả file nằm chung một thư mục (không có thư mục con) để upload lên GitHub dễ dàng:
-
 ```
-index.html · news.html · match.html · community.html · quiz.html   (5 trang)
+index.html · news.html · match.html · community.html · quiz.html   (5 trang giữa kì)
+predict.html     ★ CUỐI KÌ: Dự đoán tỷ số online + Bảng xếp hạng bạn bè
+admin.html       ★ CUỐI KÌ: Trang quản lý trận (chỉ admin)
 style.css        Giao diện chung (màu, font, bản điện thoại)
-data.js          DỮ LIỆU MẪU: tin tức, trận đấu, câu hỏi quiz, bài đăng mẫu
-common.js        Dùng chung: menu, chân trang, lưu trữ, tên fan, tính điểm
-home.js / news.js / match.js / community.js / quiz.js / ranking.js   Code từng trang
+data.js          DỮ LIỆU MẪU: tin tức, trận đấu, câu hỏi quiz, đội bóng
+common.js        Dùng chung: menu, chân trang, lưu trữ, tên fan
+home.js / news.js / match.js / community.js / quiz.js / ranking.js   Code các trang giữa kì
+firebase-config.js  ★ Cấu hình Firebase của nhóm (ĐIỀN VÀO – xem mục Cài đặt)
+online.js        ★ Kết nối Firebase: đăng nhập Google, đọc/ghi Firestore
+scoring.js       ★ Luật tính điểm & bảng xếp hạng
+predict.js / admin.js / home-online.js   ★ Code trang Dự đoán, Admin, Trang chủ online
+firestore.rules  ★ Luật bảo mật & phân quyền (dán vào Firebase)
+api/ai-preview.js   ★ AI nhận định trận (chạy trên máy chủ Vercel, gọi Gemini)
+docs/specs/du-doan-ty-so/   ★ Spec: requirements.md, design.md, tasks.md
 ```
 
 ## 2. Tính năng & file tương ứng (dùng để chia phần demo)
@@ -60,6 +67,33 @@ Nếu dùng VS Code: cài extension **Live Server** → chuột phải `index.ht
 
 **Phương án dự phòng:** vào https://app.netlify.com/drop → kéo thả thư mục `football-fan-zone` → có link ngay.
 
+## 4b. ★ CÀI ĐẶT CUỐI KÌ (Firebase + AI) — làm 1 lần, khoảng 20 phút
+
+### Bước A. Tạo Firebase (Task T1 – Khoa)
+1. Vào https://console.firebase.google.com → **Create a project** → tên `football-fan-zone` → tắt Google Analytics → **Create**.
+2. Menu trái **Build → Authentication → Get started** → tab **Sign-in method** → chọn **Google** → bật **Enable** → chọn email hỗ trợ → **Save**.
+3. Vẫn ở Authentication → tab **Settings → Authorized domains → Add domain** → nhập `football-fan-zone.vercel.app` → **Add**.  *(thiếu bước này sẽ không đăng nhập được trên web)*
+4. Menu trái **Build → Firestore Database → Create database** → chọn vị trí `asia-southeast1 (Singapore)` → **Start in production mode** → **Create**.
+5. ⚙️ **Project settings → General** → kéo xuống **Your apps** → bấm biểu tượng **</>** (Web) → đặt tên `ffz` → **Register app** → copy các giá trị trong `firebaseConfig` dán vào file **`firebase-config.js`**, và ghi email Google của admin vào `ADMIN_EMAILS`.
+
+### Bước B. Dán luật bảo mật (Task T3 – Khoa)
+1. Mở file `firestore.rules`, sửa `'email.cua.khoa@gmail.com'` thành **đúng email admin** (giống trong `firebase-config.js`).
+2. Firebase → **Firestore Database → tab Rules** → xoá hết nội dung cũ → dán toàn bộ `firestore.rules` → **Publish**.
+
+### Bước C. AI nhận định (Task T11 – Nguyên)
+1. Vào https://aistudio.google.com → **Get API key → Create API key** → copy key. *(Google AI Studio yêu cầu tài khoản từ 18 tuổi — nhờ thầy hoặc phụ huynh tạo key nếu cần.)*
+2. **Không dán key vào code.** Vào Vercel → project `football-fan-zone` → **Settings → Environment Variables** → Key: `GEMINI_API_KEY`, Value: dán key → **Save**.
+3. Vercel → tab **Deployments** → bản mới nhất → **⋯ → Redeploy** (biến môi trường chỉ có hiệu lực sau khi deploy lại).
+
+### Bước D. Đưa code lên GitHub
+Dùng **Google Chrome** (Safari không kéo thả được thư mục): repo → **Add file → Upload files** → kéo toàn bộ nội dung thư mục (kể cả 2 thư mục `api` và `docs`) vào → **Commit changes**. File trùng tên sẽ được thay bằng bản mới. Vercel tự deploy sau khoảng 30 giây.
+
+### Bước E. Thử ngay (Task T13–T15)
+1. Mở `football-fan-zone.vercel.app/admin.html` → đăng nhập bằng tài khoản admin → bấm **⚡ Tạo nhanh 4 trận mẫu cuối tuần**.
+2. Mở trang **Dự đoán** bằng tài khoản khác (cửa sổ ẩn danh) → dự đoán vài trận → bấm **🤖 AI nhận định**.
+3. Quay lại trang Admin → nhập tỉ số → **Chốt kết quả** → trang Dự đoán bên kia tự cộng điểm, bảng xếp hạng đổi ngay.
+4. Kiểm tra phân quyền: đăng nhập tài khoản thường vào `admin.html` → phải thấy "Bạn không có quyền".
+
 ## 5. Link Drive source code
 
 Tải file `football-fan-zone.zip` lên Google Drive → Chia sẻ → **Bất kỳ ai có đường liên kết** → Người xem → copy link nộp.
@@ -73,9 +107,11 @@ Mọi nội dung nằm trong `js/data.js`:
 
 ## 7. Cách lưu dữ liệu (để trả lời khi vấn đáp)
 
-- Bài đăng, bình luận, lượt thích, tên fan, điểm quiz, dự đoán… được lưu bằng **localStorage** của trình duyệt. Tải lại trang (F5) vẫn còn.
-- Mỗi máy/trình duyệt có dữ liệu riêng: bài bạn đăng trên máy bạn thì máy thầy/cô **không thấy**. Đây là giới hạn của web tĩnh không có máy chủ.
-- Muốn bắt đầu lại từ đầu (VD: trước khi quay video): mở **cửa sổ ẩn danh** mới.
+- **Online (Firebase Firestore):** trận đấu, dự đoán, hồ sơ fan → mọi máy thấy như nhau, bảng xếp hạng chung, cập nhật trực tiếp.
+- **Phân quyền:** chỉ email admin được thêm trận/chốt tỉ số; dự đoán bị khoá khi trận bắt đầu. Cả hai được kiểm tra trên **máy chủ** bằng `firestore.rules`, không lách được bằng cách sửa code trên trình duyệt.
+- **Điểm không lưu sẵn** mà tính lại mỗi lần từ dự đoán + kết quả (`scoring.js`) → admin sửa kết quả nhầm thì điểm tự đúng lại.
+- **AI:** trình duyệt gọi `/api/ai-preview` trên Vercel; hàm này giữ API key bí mật và gọi Gemini.
+- **Vẫn trên trình duyệt (localStorage):** bài Cộng đồng, điểm Quiz, bình chọn MOTM (phần giữa kì).
 
 ## 8. Gợi ý kịch bản video (tối đa 8 phút)
 
@@ -86,12 +122,11 @@ Mọi nội dung nằm trong `js/data.js`:
 | Luồng chính | ~1 phút | Trang chủ → bấm tin nổi bật đọc bài → sang Trận đấu xem MU 2–1 LIV, bình chọn MOTM → dự đoán trận sắp đá → sang Cộng đồng đăng bình luận → sang Quiz chơi và lưu điểm → thấy tên mình trên BXH. |
 | Kết | ~45 giây | Hạn chế + kế hoạch cuối kì (xem mục 9), cảm ơn. |
 
-## 9. Hạn chế hiện tại & hướng phát triển đến cuối kì
+## 9. Đã nâng cấp ở cuối kì & hạn chế còn lại
 
-- Tin tức và tỉ số là dữ liệu mẫu, chưa cập nhật tự động → cuối kì có thể dùng API bóng đá.
-- Bài đăng chỉ lưu trên từng trình duyệt → cuối kì có thể dùng Firebase để mọi người thấy bài của nhau.
-- Bảng xếp hạng gồm fan mẫu + bạn → cần máy chủ để xếp hạng thật giữa nhiều người.
-- Trận "sắp đá" chưa tự chấm điểm dự đoán đúng/sai.
+- ✅ Dự đoán lưu online, bảng xếp hạng chung giữa bạn bè, tự chấm điểm.
+- ✅ Đăng nhập Google, phân quyền admin, AI nhận định trận.
+- Còn lại: tin tức & kết quả ở trang Tin tức/Trận đấu vẫn là dữ liệu mẫu; bài Cộng đồng vẫn lưu trên từng máy; admin nhập lịch/tỉ số bằng tay.
 
 ## 10. Checklist trước khi nộp
 

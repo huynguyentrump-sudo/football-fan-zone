@@ -56,8 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     <div class="home-two">
       <div>
-        <div class="section-title"><h2>Trận sắp tới</h2><a href="match.html">Dự đoán tỉ số →</a></div>
-        <div class="card mini-list">
+        <div class="section-title"><h2>Trận sắp tới</h2><a href="predict.html">Dự đoán tỉ số →</a></div>
+        <div class="card mini-list" id="homeUpcoming">
           ${upcoming.map(m => `
             <a class="mini-row" href="match.html?id=${m.id}">
               ${FFZ.teamBadge(m.home)} <b>${m.home}</b>
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
       <div>
-        <div class="section-title"><h2>Top fan</h2><a href="quiz.html">Bảng xếp hạng →</a></div>
+        <div class="section-title" id="rankTitle"><h2>Top fan</h2><a href="quiz.html">Bảng xếp hạng →</a></div>
         <div class="card mini-list" id="miniRank"></div>
       </div>
     </div>`;

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dự đoán tỷ số – Football Fan Zone</title>
+<meta name="description" content="Dự đoán tỷ số, so tài với bạn bè trên bảng xếp hạng Football Fan Zone.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="container">
+  <h1 class="page-title">Dự đoán tỷ số<small>Đoán trước giờ bóng lăn · so tài với bạn bè · admin chốt kết quả, web tự chấm điểm</small></h1>
+
+  <section class="card auth-box" id="authBox"><div class="empty">Đang kết nối…</div></section>
+
+  <div class="predict-layout">
+    <div>
+      <div class="section-title"><h2>⏳ Trận sắp đá</h2></div>
+      <div id="upcomingList" class="plist"></div>
+
+      <div class="section-title"><h2>✅ Đã có kết quả</h2></div>
+      <div id="resultList" class="match-list"></div>
+    </div>
+
+    <aside>
+      <div class="section-title"><h2>🏆 Bảng xếp hạng</h2></div>
+      <div class="card rank-card">
+        <div id="rankTable"></div>
+        <ul class="rank-rules">
+          <li>🎯 Đúng tỉ số: <b>+5 điểm</b></li>
+          <li>✔️ Đúng đội thắng / hoà nhưng sai tỉ số: <b>+2 điểm</b></li>
+          <li>Dự đoán khoá khi trận bắt đầu</li>
+          <li>Cùng điểm: ai đúng tỉ số nhiều hơn xếp trên</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script type="module" src="predict.js"></script>
+</body>
+</html>

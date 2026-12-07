@@ -110,8 +110,9 @@ const FFZ = (function () {
     { href: "index.html",     label: "Trang chủ" },
     { href: "news.html",      label: "Tin tức" },
     { href: "match.html",     label: "Trận đấu" },
+    { href: "predict.html",   label: "Dự đoán" },
     { href: "community.html", label: "Cộng đồng" },
-    { href: "quiz.html",      label: "Quiz & BXH" }
+    { href: "quiz.html",      label: "Quiz" }
   ];
   function currentPage() {
     const file = location.pathname.split("/").pop() || "index.html";

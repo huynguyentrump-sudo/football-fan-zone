@@ -29,7 +29,8 @@ const FFZ_Ranking = (function () {
     const p = FFZ.getPoints();
     const myRank = table.findIndex(f => f.me);
     el.innerHTML = `
-      <h3>🏆 Bảng xếp hạng fan</h3>
+      <h3>🏆 Bảng xếp hạng Quiz</h3>
+      <p class="muted" style="font-size:13px;margin-top:-6px">Lưu trên máy này. Bảng xếp hạng dự đoán online ở trang <a href="predict.html" style="color:#15803D;font-weight:700">Dự đoán</a>.</p>
       ${FFZ.getName()
         ? `<p class="muted" style="margin:0">Bạn đang hạng <b style="color:#111827">#${myRank + 1}</b> với <b style="color:#15803D">${p.total} điểm</b></p>
            <div class="my-points">

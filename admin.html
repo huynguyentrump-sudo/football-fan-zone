@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý trận – Football Fan Zone</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="container" style="max-width:900px">
+  <h1 class="page-title">Quản lý trận<small>Chỉ admin: thêm trận sắp đá, chốt tỉ số để web tự chấm điểm</small></h1>
+
+  <section class="card auth-box" id="adminBox"><div class="empty">Đang kết nối…</div></section>
+
+  <div id="adminTools" class="hidden">
+    <div class="section-title"><h2>➕ Thêm trận</h2></div>
+    <form class="card admin-form" id="matchForm">
+      <label>Đội nhà<select id="fHome"></select></label>
+      <label>Đội khách<select id="fAway"></select></label>
+      <label>Ngày<input type="date" id="fDate" required></label>
+      <label>Giờ đá (giờ VN)<input type="time" id="fTime" required></label>
+      <label>Vòng<input type="number" id="fRound" min="0" value="15"></label>
+      <div class="admin-form-btns">
+        <button class="btn" type="submit">Thêm trận</button>
+        <button class="btn ghost" type="button" id="seedBtn">⚡ Tạo nhanh 4 trận mẫu cuối tuần</button>
+      </div>
+    </form>
+
+    <div class="section-title"><h2>📋 Danh sách trận</h2></div>
+    <div id="adminList"></div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+// =========================================================
+// firestore.rules — LUẬT BẢO MẬT & PHÂN QUYỀN  (Task T3 – Khoa)
+// Dán toàn bộ file này vào: Firebase Console → Firestore Database → Rules → Publish
+// NHỚ sửa email admin trong hàm isAdmin() cho trùng với firebase-config.js
+// =========================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ADMIN = các email trong danh sách này (đã xác minh với Google)
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'huynguyentrump@gmail.com'
+        ];
+    }
+
+    function validGoals(n) {
+      return n is int && n >= 0 && n <= 20;
+    }
+
+    // Hồ sơ fan: ai cũng xem được, chỉ chủ tài khoản sửa được hồ sơ của mình
+    match /users/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'updatedAt']);
+    }
+
+    // Trận đấu: ai cũng xem, CHỈ ADMIN thêm / sửa tỉ số / xoá
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.status in ['upcoming', 'ft']
+        && request.resource.data.home is string
+        && request.resource.data.away is string
+        && request.resource.data.kickoff is timestamp;
+      allow delete: if isAdmin();
+    }
+
+    // Dự đoán: ai cũng xem (để tính bảng xếp hạng)
+    // Tạo/sửa: chỉ của chính mình, đúng ID matchId_uid, số bàn 0–20,
+    //          và CHỈ KHI trận còn "upcoming" và CHƯA TỚI GIỜ ĐÁ (khoá phía máy chủ)
+    match /predictions/{predId} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && predId == request.resource.data.matchId + '_' + request.auth.uid
+        && validGoals(request.resource.data.home)
+        && validGoals(request.resource.data.away)
+        && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.status == 'upcoming'
+        && request.time < get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.kickoff;
+      allow delete: if isAdmin();
+    }
+  }
+}

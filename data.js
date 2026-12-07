@@ -14,7 +14,20 @@ const FFZ_DATA = {
     MCI: { name: "Manchester City",   color: "#6CABDD", text: "#111827" },
     TOT: { name: "Tottenham",         color: "#132257", text: "#FFFFFF" },
     NEW: { name: "Newcastle",         color: "#241F20", text: "#FFFFFF" },
-    AVL: { name: "Aston Villa",       color: "#670E36", text: "#95BFE5" }
+    AVL: { name: "Aston Villa",       color: "#670E36", text: "#95BFE5" },
+    // Thêm cho trang Admin chọn khi tạo trận online
+    EVE: { name: "Everton",           color: "#003399", text: "#FFFFFF" },
+    WHU: { name: "West Ham",          color: "#7A263A", text: "#1BB1E7" },
+    BHA: { name: "Brighton",          color: "#0057B8", text: "#FFFFFF" },
+    NFO: { name: "Nottingham Forest", color: "#DD0000", text: "#FFFFFF" },
+    RMA: { name: "Real Madrid",       color: "#FEBE10", text: "#00529F" },
+    BAR: { name: "Barcelona",         color: "#A50044", text: "#EDBB00" },
+    BAY: { name: "Bayern Munich",     color: "#DC052D", text: "#FFFFFF" },
+    PSG: { name: "Paris Saint-Germain", color: "#004170", text: "#FFFFFF" },
+    JUV: { name: "Juventus",          color: "#000000", text: "#FFFFFF" },
+    INT: { name: "Inter Milan",       color: "#0068A8", text: "#FFFFFF" },
+    VIE: { name: "Việt Nam",          color: "#DA251D", text: "#FFFF00" },
+    THA: { name: "Thái Lan",          color: "#241D4F", text: "#FFFFFF" }
   },
 
   /* ---------- TIN TỨC (News feed) ----------

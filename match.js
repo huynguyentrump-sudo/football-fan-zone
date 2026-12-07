@@ -145,23 +145,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Trận sắp đá
   function renderUpcoming(m, box) {
-    const preds = FFZ.load("predictions", {});
-    const mine = preds[m.id];
     const [h, d, a] = m.fanVotes;
     box.innerHTML = header(m, `<span class="status up">SẮP ĐÁ</span><div class="score" style="font-size:28px">${m.time}</div>`) + `
       <div class="md-sec">
-        <h4>🔮 Dự đoán tỉ số của bạn</h4>
-        ${mine ? `<div class="note">Bạn đã dự đoán: ${m.home} ${mine[0]} – ${mine[1]} ${m.away}. Có thể sửa lại bên dưới.</div>` : ""}
-        <form id="predForm">
-          <div class="predict-box">
-            ${FFZ.teamBadge(m.home)}
-            <input type="number" id="pH" min="0" max="20" required value="${mine ? mine[0] : ""}" aria-label="Bàn thắng ${m.home}">
-            <span class="dash">–</span>
-            <input type="number" id="pA" min="0" max="20" required value="${mine ? mine[1] : ""}" aria-label="Bàn thắng ${m.away}">
-            ${FFZ.teamBadge(m.away)}
-          </div>
-          <button class="btn block" type="submit">${mine ? "Cập nhật dự đoán" : `Gửi dự đoán (+${FFZ.POINTS.prediction} điểm)`}</button>
-        </form>
+        <h4>🔮 Dự đoán tỉ số</h4>
+        <p class="muted" style="margin-top:0">Dự đoán giờ đã chuyển sang <b>online</b>: đăng nhập Google, so tài với bạn bè trên bảng xếp hạng chung, admin chốt kết quả và web tự chấm điểm.</p>
+        <a class="btn block" href="predict.html">Đi tới trang Dự đoán online →</a>
       </div>
       <div class="md-sec">
         <h4>📊 Fan dự đoán thế nào?</h4>
@@ -173,21 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="fanbar-legend"><span>${m.home} thắng</span><span>Hòa</span><span>${m.away} thắng</span></div>
       </div>`;
 
-    box.querySelector("#predForm").onsubmit = e => {
-      e.preventDefault();
-      const ph = parseInt(box.querySelector("#pH").value, 10);
-      const pa = parseInt(box.querySelector("#pA").value, 10);
-      if (isNaN(ph) || isNaN(pa) || ph < 0 || pa < 0) { FFZ.toast("Hãy nhập tỉ số hợp lệ"); return; }
-      FFZ.ensureName(() => {
-        const p = FFZ.load("predictions", {});
-        const isNew = !p[m.id];
-        p[m.id] = [ph, pa];
-        FFZ.save("predictions", p);
-        FFZ.renderUserChip();
-        FFZ.toast(isNew ? `Đã lưu dự đoán · +${FFZ.POINTS.prediction} điểm` : "Đã cập nhật dự đoán");
-        renderUpcoming(m, box);
-      });
-    };
   }
 
   renderFilters(); renderList();
