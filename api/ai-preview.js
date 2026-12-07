@@ -7,7 +7,9 @@
    Trả: { "text": "..." }  hoặc  { "error": "..." }
    ========================================================= */
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+// Thử lần lượt các mẫu AI: mẫu cài trong Vercel (GEMINI_MODEL) trước, rồi các mẫu dự phòng
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash"]
+  .filter((m, i, a) => m && a.indexOf(m) === i);
 const cache = new Map(); // nhớ tạm kết quả trong lúc hàm còn "nóng"
 
 // Chỉ giữ chữ, số, khoảng trắng và vài dấu → chặn nhét lệnh lạ vào prompt
@@ -22,16 +24,16 @@ Quy tắc: nếu không chắc thông tin gần đây thì nói chung chung, TUY
 Viết thành một đoạn văn, không tiêu đề, không gạch đầu dòng, không markdown.`;
 }
 
-async function callGemini(prompt, withSearch) {
+async function callGemini(model, prompt, withSearch) {
   const body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } };
   if (withSearch) body.tools = [{ google_search: {} }]; // cho AI tra cứu phong độ gần đây
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
     body: JSON.stringify(body)
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data.error && data.error.message) || `Gemini HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`${model}: HTTP ${res.status} ${(data.error && (data.error.status || data.error.message)) || ""}`.trim());
   const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
   const text = parts.map(p => p.text || "").join("").replace(/[*#]/g, "").trim();
   if (!text) throw new Error("Gemini không trả lời");
@@ -50,16 +52,21 @@ module.exports = async (req, res) => {
   if (cache.has(key)) return res.status(200).json({ text: cache.get(key) });
 
   const prompt = buildPrompt(home, away, date);
-  try {
-    let text;
-    try { text = await callGemini(prompt, true); }        // thử có tra cứu Google
-    catch (e) { text = await callGemini(prompt, false); }  // không được thì gọi thường
-    cache.set(key, text);
-    // Cho Vercel nhớ câu trả lời 6 tiếng → tiết kiệm lượt gọi AI miễn phí
-    res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=3600");
-    return res.status(200).json({ text });
-  } catch (e) {
-    console.error("ai-preview:", e.message);
-    return res.status(502).json({ error: "AI đang bận, thử lại sau" });
+  const errors = [];
+  for (const model of MODELS) {
+    for (const withSearch of [true, false]) {   // thử có tra cứu Google trước, không được thì gọi thường
+      try {
+        const text = await callGemini(model, prompt, withSearch);
+        cache.set(key, text);
+        // Cho Vercel nhớ câu trả lời 6 tiếng → tiết kiệm lượt gọi AI miễn phí
+        res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=3600");
+        return res.status(200).json({ text });
+      } catch (e) {
+        errors.push(e.message);
+      }
+    }
   }
+  console.error("ai-preview:", errors.join(" | "));
+  // detail chỉ chứa mã lỗi của Google (không chứa API key) để nhóm biết vì sao lỗi
+  return res.status(502).json({ error: "AI đang bận, thử lại sau", detail: errors.slice(0, 3) });
 };
